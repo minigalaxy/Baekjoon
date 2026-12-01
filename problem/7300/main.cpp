@@ -1,44 +1,23 @@
 #include <iostream>
 #include <vector>
 #include <queue>
+#include <algorithm>
 
 int t;
 
 int n, m;
 
-bool is_loop(std::vector<int> v[501]){
-    std::queue<int> visit;
-    bool visited[501] = { false, };
-
-    bool res = true;
-
-    for(int i = 1; i <= n; ++i){
-        if(!visited[i]){
-            visit.push(i);
-
-            while(!visit.empty() && res){
-                int cur = visit.front();
-                visit.pop();
-
-                for(int next: v[cur]){
-                    if(visited[next]) return false;
-
-                    visit.push(next);
-                }
-            }
-        }
-    }
-
-    return true;
-}
+int dir[501][501][2];
 
 int main(){
     std::cin >> t;
 
     while(t--){
+        std::fill(&dir[0][0][0], &dir[500][500][2], 2);
+
         std::cin >> n >> m;
 
-        std::vector<int> east[501], north[501];
+        for(int i = 1; i <= n; ++i) dir[i][i][0] = dir[i][i][1] = 0;
 
         while(m--){
             int i, j;
@@ -46,17 +25,26 @@ int main(){
 
             std::cin >> i >> rel >> j;
 
-            if(rel == "N") north[i].push_back(j);
-            else if(rel == "E") east[i].push_back(i);
-            else if(rel == "S") north[j].push_back(i);
-            else if(rel == "W") east[j].push_back(i);
-            else if(rel == "NE") north[i].push_back(j), east[i].push_back(i);
-            else if(rel == "NW") north[i].push_back(j), east[j].push_back(i);
-            else if(rel == "SE") north[j].push_back(i), east[i].push_back(i);
-            else if(rel == "SW") north[j].push_back(i), east[j].push_back(i);
+            if(rel == "N" || rel == "S") dir[i][j][1] = dir[j][i][1] = 0;
+            else if(rel == "E" || rel == "W") dir[i][j][0] = dir[j][i][0] = 0;
+
+            if(rel.front() == 'N') dir[i][j][0] = 1, dir[j][i][0] = -1;
+            else if(rel.front() == 'S') dir[i][j][0] = -1, dir[j][i][0] = 1;
+            if(rel.back() == 'E') dir[i][j][1] = 1, dir[j][i][1] = -1;
+            else if(rel.back() == 'W') dir[i][j][1] = -1, dir[j][i][1] = 1;
         }
 
-        std::cout << ((is_loop(east) && is_loop(north)) ? "POSSIBLE" : "IMPOSSIBLE") << '\n';
+        for(int k = 1; k <= n; ++k){
+            for(int i = 1; i <= n; ++i){
+                for(int j = 1; j <= n; ++j){
+                    for(int d = 0; d < 2; ++d){
+                        int t = 2;
+                        if(dir[i][k][d] == dir[k][j][d]) t = dir[i][k][d];
+                        else if()
+                    }
+                }
+            }
+        }
     }
 
     return 0;
