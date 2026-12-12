@@ -1,5 +1,7 @@
 #include <iostream>
 
+#include <algorithm>
+
 #include <queue>
 #include <vector>
 
@@ -7,10 +9,12 @@ int N, M;
 
 std::vector<int> edge[200'001];
 
-int car_at_time[200'000] = { 0, };
-
 std::queue<int> visit;
-int dist[200'001];
+int dist[200'001] = { 0, };
+
+int max_dist;
+
+int cnt[200'001] = { 0, };
 
 constexpr long long mod = 1'000'000'007;
 
@@ -27,29 +31,29 @@ int main(){
         edge[b].push_back(a);
     }
 
-    std::fill(dist + 1, dist + N + 1, -1);
-
     visit.push(1);
-    dist[1] = 0;
+    dist[1] = 1;
 
     while(!visit.empty()){
         int v = visit.front();
         visit.pop();
 
-        ++car_at_time[dist[v]];
+        ++cnt[dist[v]];
 
         for(int next: edge[v]){
-            if(dist[next] == -1){
+            if(dist[next] == 0){
                 visit.push(next);
                 dist[next] = dist[v] + 1;
             }
         }
     }
 
-    for(int i = 0; i < N && car_per_time[i] > 0; ++i)
-        res = (res * car_at_time[i]) % mod;
+    max_dist = *std::max_element(dist + 1, dist + N + 1);
 
-    std::cout << res;
+    for(int i = 1; i <= max_dist; ++i)
+        res = (res * (cnt[i] + 1)) % mod;
+
+    std::cout << (res - 1 + mod) % mod;
 
     return 0;
 }
